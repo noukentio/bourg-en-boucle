@@ -94,6 +94,9 @@ function residentThought(state, r, now) {
   const job = residentJob(r);
   const friend = state.residents.find(x => x.id === r.friendId);
   const pool = [...(r.thoughts || [])];
+  const affinity = affinityMultiplier(r, r.jobId);
+  if (affinity > 1) pool.push(`Je suis dans mon élément comme ${info.job.name}. Tout s'apprend tout seul.`);
+  if (affinity < 1) pool.push(`${info.job.name}, ce n'est pas fait pour moi… mais le Savoir-faire, lui, restera.`);
   pool.push(`Je veux ${r.desire}.`);
   if (friend) pool.push(`Je devrais passer voir ${friend.name} tout à l'heure.`);
   if (info.quarter.id === r.favoriteQuarter) pool.push(`Je suis bien, ici, à ${info.quarter.name}. C'est ma place.`);
@@ -117,4 +120,13 @@ function chooseEventHero(state, event, rng) {
     if (local.length) pool = local;
   }
   return pool[Math.floor(rand() * pool.length)];
+}
+
+// Affinité d'un habitant pour un métier : multiplicateur d'XP (1 = neutre).
+function affinityMultiplier(r, jobId) {
+  return (r.affinities && r.affinities[jobId]) || 1;
+}
+function affinityLabel(mult) {
+  const pct = Math.round((mult - 1) * 100);
+  return (pct > 0 ? '+' : '') + pct + ' % XP';
 }

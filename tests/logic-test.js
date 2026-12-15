@@ -85,6 +85,20 @@ const tests = `
   assert(Array.isArray(mig.residents[0].history) && mig.residents[0].history.length > 0,
     'historique personnel initialisé à la migration');
 
+  // Affinités v0.5 : bonus/malus d'XP par métier.
+  s = freshState();
+  const lea = s.residents[0], hugo = s.residents[3];
+  assert(affinityMultiplier(lea, 'patissier') === 1.5, 'Léa adore la pâtisserie (+50 % XP)');
+  assert(affinityMultiplier(lea, 'souffleur') === 0.7, 'Léa déteste souffler à la Forge (−30 % XP)');
+  assert(affinityMultiplier(hugo, 'forgeron') === 1.5 && affinityMultiplier(hugo, 'petrisseur') === 0.7,
+    'Hugo est fait pour la Forge, pas pour se lever tôt pétrir');
+  assert(affinityMultiplier(lea, 'boulanger-inexistant') === 1, 'métier neutre = ×1');
+  assert(s.residents.every(r => Object.values(r.affinities).filter(m => m > 1).length === 2 &&
+    Object.values(r.affinities).filter(m => m < 1).length === 1),
+    'chacun a 2 affinités et 1 aversion');
+  const mig2 = mergeState(freshState(), { residents: [{ id: 'hugo', name: 'Hugo', jobId: 'petrisseur', jobs: { petrisseur: { level: 2, xp: 0 } } }] });
+  assert(mig2.residents[0].affinities.forgeron === 1.5, 'migration: affinités retrouvées');
+
   console.log('Tous les tests passent.');
 })();`;
 

@@ -119,11 +119,19 @@ function residentDetailHTML() {
     const btns = q.jobs.map(j => {
       const unlocked = jobUnlocked(S, r, j.id);
       const lvl = r.jobs[j.id] ? ' niv. ' + r.jobs[j.id].level : '';
-      const title = unlocked ? '' : `Requiert le niveau ${JOB_UNLOCK_LEVEL} dans le métier précédent`;
-      return `<button class="job${j.id === r.jobId ? ' current' : ''}" data-action="job" data-id="${j.id}" ${unlocked ? '' : 'disabled'} title="${title}">${j.name}${lvl}${unlocked ? '' : ' 🔒'}</button>`;
+      const mult = affinityMultiplier(r, j.id);
+      const mark = mult > 1 ? ` ♥ ${affinityLabel(mult)}` : mult < 1 ? ` 💔 ${affinityLabel(mult)}` : '';
+      const title = unlocked
+        ? (mult !== 1 ? `Affinité : ${affinityLabel(mult)} pour ${r.name}` : '')
+        : `Requiert le niveau ${JOB_UNLOCK_LEVEL} dans le métier précédent`;
+      return `<button class="job${j.id === r.jobId ? ' current' : ''}" data-action="job" data-id="${j.id}" ${unlocked ? '' : 'disabled'} title="${title}">${j.name}${lvl}${mark}${unlocked ? '' : ' 🔒'}</button>`;
     }).join('');
     return `<div><strong>${q.emoji} ${q.name}</strong><br>${btns}</div>`;
   }).join('');
+  const affinityChips = Object.entries(r.affinities || {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([jobId, mult]) => `<span class="taste ${mult > 1 ? 'like' : 'dislike'}">${mult > 1 ? '♥' : '💔'} ${JOB_INDEX[jobId].job.name} · ${affinityLabel(mult)}</span>`)
+    .join('');
   const history = (r.history || []).slice(0, 8).map(h =>
     `<li><span class="hist-icon">${h.icon}</span> ${h.text}</li>`).join('');
   return `<div class="fiche">
@@ -140,8 +148,10 @@ function residentDetailHTML() {
       <div><h4>💚 Aime</h4>${(r.likes || []).map(x => `<span class="taste like">${x}</span>`).join('')}</div>
       <div><h4>💔 N'aime pas</h4>${(r.dislikes || []).map(x => `<span class="taste dislike">${x}</span>`).join('')}</div>
     </div>
+    <h4>🎯 Affinités de métier</h4>
+    <div>${affinityChips || '<span class="muted">Aucune affinité particulière.</span>'}</div>
     <p style="margin:8px 0 4px">Métier actuel : <strong>${info.job.name}</strong> (${info.quarter.name}) niveau ${job.level}
-    — produit ${fmt(residentProduction(S, r, Date.now()))} ${RESOURCES[info.quarter.resource].icon} ${RESOURCES[info.quarter.resource].name.toLowerCase()}/s</p>
+    ${affinityMultiplier(r, r.jobId) !== 1 ? `(${affinityLabel(affinityMultiplier(r, r.jobId))}) ` : ''}— produit ${fmt(residentProduction(S, r, Date.now()))} ${RESOURCES[info.quarter.resource].icon} ${RESOURCES[info.quarter.resource].name.toLowerCase()}/s</p>
     <div class="progress"><i id="xp-bar" style="width:${pct}%"></i></div>
     <p class="muted" style="margin:2px 0" id="xp-text">${job.level >= MAX_JOB_LEVEL ? 'Niveau maximum : Légende du village 🏆' : `XP ${Math.floor(job.xp)} / ${needed} vers le niveau ${job.level + 1}`}</p>
     <p style="margin:6px 0"><strong>Savoir-faire permanent :</strong> ${known}</p>

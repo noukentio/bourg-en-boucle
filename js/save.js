@@ -16,7 +16,7 @@ function mergeState(fresh, saved) {
     const base = fresh.residents.find(f => f.id === r.id) || fresh.residents[0];
     const merged = { ...base, ...r };
     // Migration v0.3 -> v0.4 : personnalité et historique par défaut si absents.
-    for (const key of ['motto', 'likes', 'dislikes', 'friendId', 'favoriteQuarter', 'thoughts'])
+    for (const key of ['motto', 'likes', 'dislikes', 'friendId', 'favoriteQuarter', 'thoughts', 'affinities'])
       if (!merged[key]) merged[key] = base[key];
     if (!Array.isArray(merged.history) || merged.history.length === 0) merged.history = base.history;
     return merged;

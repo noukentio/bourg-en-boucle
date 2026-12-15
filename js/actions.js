@@ -149,7 +149,7 @@ function resolveEvent(choiceIndex) {
 function gainXp(r, amount) {
   const job = r.jobs[r.jobId];
   if (!job || job.level >= MAX_JOB_LEVEL) return;
-  job.xp += amount;
+  job.xp += amount * affinityMultiplier(r, r.jobId);
   while (job.level < MAX_JOB_LEVEL && job.xp >= xpNeeded(job.level)) {
     job.xp -= xpNeeded(job.level);
     job.level++;

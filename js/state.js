@@ -6,6 +6,7 @@ function freshResident(def, i) {
     id: def.id, name: def.name, trait: def.trait, color: def.color, desire: def.desire,
     motto: def.motto, likes: def.likes, dislikes: def.dislikes,
     friendId: def.friendId, favoriteQuarter: def.favoriteQuarter, thoughts: def.thoughts,
+    affinities: def.affinities || {},
     history: [{ icon: '🏡', text: def.name + ' s\'installe à Bourg-en-Boucle.', at: Date.now() }],
     jobId: def.jobId,
     jobs: { [def.jobId]: { level: 1, xp: 0 } },
