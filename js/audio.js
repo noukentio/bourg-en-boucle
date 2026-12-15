@@ -10,7 +10,7 @@
 // brancher sur le même gain, sans toucher au moteur de jeu.
 
 const AUDIO_STEMS = {
-  fournil: { type: 'synth', role: 'percussions douces' },
+  fournil: { type: 'synth', role: 'percussions et boîte à musique' },
   jardins: { type: 'synth', role: 'arpège de harpe' },
   forge:   { type: 'synth', role: 'basse chaude' },
 };
@@ -28,7 +28,7 @@ const ARP_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3]; // indices dans tones, par croche
 
 const Music = {
   ctx: null, master: null, stemGains: {}, timer: null,
-  step: 0, nextStepTime: 0, playing: false,
+  step: 0, nextStepTime: 0, playing: false, userMuted: false, everStarted: false,
 
   start() {
     if (this.playing) { this.stop(); return false; }
@@ -37,7 +37,7 @@ const Music = {
       if (!AC) return false;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.8;
+      this.master.gain.value = 0.95;
       this.master.connect(this.ctx.destination);
       for (const id of Object.keys(AUDIO_STEMS)) {
         const g = this.ctx.createGain();
@@ -46,7 +46,9 @@ const Music = {
         this.stemGains[id] = g;
       }
     }
-    this.ctx.resume();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.userMuted = false;
+    this.everStarted = true;
     this.step = 0;
     this.nextStepTime = this.ctx.currentTime + 0.06;
     this.timer = setInterval(() => this.schedule(), 25);
@@ -59,6 +61,12 @@ const Music = {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.playing = false;
+    this.userMuted = true;
+  },
+
+  // Stems actuellement audibles (quartier ouvert), pour l'indicateur d'interface.
+  activeStems() {
+    return Object.keys(AUDIO_STEMS).filter(id => S.quarters[id] && S.quarters[id].unlocked);
   },
 
   // Le gain de chaque stem suit l'état du quartier, en fondu doux.
@@ -67,7 +75,7 @@ const Music = {
     const t = this.ctx.currentTime;
     for (const id of Object.keys(AUDIO_STEMS)) {
       const unlocked = S.quarters[id] && S.quarters[id].unlocked;
-      const target = unlocked ? 0.9 : 0;
+      const target = unlocked ? 1 : 0;
       const param = this.stemGains[id].gain;
       param.cancelScheduledValues(t);
       if (immediate) param.setValueAtTime(target, t);
@@ -88,9 +96,15 @@ const Music = {
     const eighth = step % 8;
     const chord = PROGRESSION[bar];
 
-    // Stem Fournil : percussions douces (grosse caisse feutrée + shaker).
+    // Stem Fournil : percussions + boîte à musique. Le motif mélodique est
+    // essentiel : percussions seules, le premier stem est inaudible sur
+    // haut-parleur de téléphone (retour playtest v0.1.0).
     if (eighth % 4 === 0) this.kick(t, this.stemGains.fournil);
     if (eighth % 2 === 1) this.shaker(t, this.stemGains.fournil);
+    if (eighth % 2 === 0) {
+      const motif = [3, 2, 1, 2][eighth / 2];
+      this.pluck(chord.root + 24 + chord.tones[motif], t, this.stemGains.fournil, 0.22);
+    }
 
     // Stem Jardins : arpège de harpe sur les degrés de l'accord.
     const arpMidi = chord.root + 24 + chord.tones[ARP_PATTERN[eighth]];
@@ -126,7 +140,7 @@ const Music = {
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'highpass'; filter.frequency.value = 6000;
     const g = this.ctx.createGain();
-    g.gain.value = 0.08;
+    g.gain.value = 0.14;
     src.connect(filter).connect(g).connect(dest);
     src.start(t);
   },

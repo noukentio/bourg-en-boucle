@@ -5,8 +5,8 @@
 Idle game de village vivant : six habitants travaillent, changent de métier,
 se parlent et rentrent dormir sans toi. Chaque niveau de métier laisse un
 **Savoir-faire permanent** qui s'empile, même après reconversion. Chaque
-quartier débloqué ajoute un **stem** à la musique du village : percussions
-douces pour le Fournil, arpège de harpe pour les Jardins, basse chaude pour
+quartier débloqué ajoute un **stem** à la musique du village : percussions et boîte à musique
+pour le Fournil, arpège de harpe pour les Jardins, basse chaude pour
 la Forge.
 
 ## Jouer
@@ -17,7 +17,7 @@ https://noukentio.github.io/bourg-en-boucle/
 Aucun build, aucune dépendance : HTML/CSS/JavaScript pur, sauvegarde locale,
 gains hors-ligne, journal du retour.
 
-## Prototype v0.1.0
+## Prototype v0.2.0
 
 - Village animé, cycle jour/nuit, habitants autonomes (visuel)
 - 3 quartiers × 5 métiers, déblocage par niveau dans le métier précédent

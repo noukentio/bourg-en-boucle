@@ -4,6 +4,11 @@
 
 const $ = id => document.getElementById(id);
 const BUILDING_X = { fournil: 16, jardins: 50, forge: 84 };
+const HOUSE_LOOK = {
+  fournil: { roof: '#b5542c', walls: '#fff0d0' },
+  jardins: { roof: '#3f7d4e', walls: '#eaf6dc' },
+  forge:   { roof: '#5a4a42', walls: '#e8ded2' },
+};
 let panelSig = '';
 let eventSig = '';
 let journalSig = '';
@@ -17,7 +22,7 @@ function initScene() {
     el.id = 'resident-' + r.id;
     el.type = 'button';
     el.setAttribute('aria-label', r.name);
-    el.innerHTML = `<span class="bubble"></span><span class="body" style="background:${r.color}">${r.name[0]}</span><span class="rname">${r.name}</span>`;
+    el.innerHTML = `<span class="bubble"></span><span class="person"><span class="head">🙂</span><span class="torso" style="background:${r.color}"></span></span><span class="rname">${r.name}</span>`;
     el.addEventListener('click', () => selectResident(r.id));
     layer.appendChild(el);
   }
@@ -36,7 +41,12 @@ function renderScene(now) {
     const el = $('building-' + q.id);
     const st = S.quarters[q.id];
     el.classList.toggle('locked', !st.unlocked);
-    el.innerHTML = `<div class="facade">${st.unlocked ? q.facade : '🚧'}</div><span class="bname">${q.emoji} ${q.building}${st.unlocked ? ' niv. ' + st.level : ' — à ouvrir'}</span>`;
+    const look = HOUSE_LOOK[q.id] || {};
+    el.innerHTML = `<div class="house" style="--roof:${look.roof};--walls:${look.walls}">
+      <div class="roof"></div><div class="walls"></div>
+      <div class="window l"></div><div class="window r"></div><div class="door"></div>
+      <div class="sign">${st.unlocked ? q.emoji : '🚧'}</div></div>
+      <span class="bname">${q.building}${st.unlocked ? ' niv. ' + st.level : ' — à ouvrir'}</span>`;
   }
 
   for (const r of S.residents) {
@@ -62,6 +72,11 @@ function renderResources(now) {
   $('res-savoir-detail').textContent = totalSavoirLevels(S) + ' niveau(x) permanent(s), +' +
     Math.round((savoirMult(S) - 1) * 100) + ' % réel';
   $('boost-btn').disabled = S.inspiration < BOOST_COST || now < S.boostUntil;
+  document.querySelectorAll('.stem-chip').forEach(chip => {
+    const on = !!(S.quarters[chip.dataset.stem] && S.quarters[chip.dataset.stem].unlocked);
+    chip.classList.toggle('on', on);
+    chip.classList.toggle('playing', on && Music.playing);
+  });
 }
 
 function quartersHTML() {

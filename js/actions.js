@@ -5,7 +5,22 @@ function addJournal(line) {
   S.showJournal = true;
 }
 
+function updateMusicUI() {
+  const btn = $('music-btn'), status = $('music-status');
+  if (Music.playing) {
+    btn.textContent = '🔇 Couper la musique';
+    const names = Music.activeStems().map(id => AUDIO_STEMS[id].role).join(' + ');
+    status.textContent = '♪ En train de jouer : ' + names + '. Ouvre un quartier pour ajouter un stem.';
+  } else {
+    btn.textContent = '🎵 Écouter le village';
+    status.textContent = Music.everStarted
+      ? 'Musique coupée. La cloche ou ce bouton la relance.'
+      : 'La musique démarre au premier clic sur la cloche, ou ici.';
+  }
+}
+
 function clickBell() {
+  if (!Music.playing && !Music.userMuted) { Music.start(); updateMusicUI(); }
   const now = Date.now();
   const gain = Math.max(1, productionPerSec(S, now) * CLICK_PROVISION_SHARE);
   S.provisions += gain;
@@ -18,8 +33,8 @@ function clickBell() {
 }
 
 function toggleMusic() {
-  const playing = Music.start();
-  $('music-btn').textContent = playing ? '🔇 Couper la musique' : '🎵 Activer la musique';
+  Music.start();
+  updateMusicUI();
 }
 
 function activateBoost() {
@@ -36,6 +51,7 @@ function unlockQuarter(id) {
   S.quarters[id].unlocked = true;
   Music.refreshGains(false); // le nouveau stem entre en fondu dans le morceau
   addJournal(`🎉 ${q.name} ouvre ses portes ! Le stem « ${q.stem} » rejoint la musique du village.`);
+  updateMusicUI();
   checkGoals();
   saveGame(); renderAll(Date.now());
 }

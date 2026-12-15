@@ -76,6 +76,13 @@ function bindUI() {
     else if (action === 'event') resolveEvent(id);
     else if (action === 'close-journal') { S.showJournal = false; renderAll(Date.now()); }
   });
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.tab-panel').forEach(panel =>
+        panel.classList.toggle('hidden', panel.id !== 'panel-' + tab.dataset.tab));
+    });
+  });
   window.addEventListener('beforeunload', saveGame);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 }

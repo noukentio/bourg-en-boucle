@@ -4,7 +4,7 @@
 const QUARTERS = [
   {
     id: 'fournil', name: 'Le Fournil', building: 'Boulangerie', emoji: '🥐', facade: '🏠',
-    stem: 'percussions douces', stemIcon: '🥁', unlockCost: 0, base: 1,
+    stem: 'percussions et boîte à musique', stemIcon: '🥁', unlockCost: 0, base: 1,
     desc: 'Le cœur du village. Démarrage doux, revenus réguliers.',
     jobs: [
       { id: 'petrisseur', name: 'Pétrisseur', mult: 1 },
