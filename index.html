@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bourg-en-Boucle — le village qui continue sans toi</title>
+<link rel="stylesheet" href="style.css?v=0.1.0">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>🏘️ Bourg-en-Boucle</h1>
+    <p class="tagline">Le village qui continue sans toi, la musique qui se construit avec toi.</p>
+  </div>
+  <div class="resources" aria-label="Ressources">
+    <div class="resource"><span>🍞 Provisions</span><strong id="res-provisions">0</strong><small id="res-rate">+0/s</small></div>
+    <div class="resource"><span>✨ Inspiration</span><strong id="res-inspiration">0</strong><small id="res-boost"></small></div>
+    <div class="resource"><span>📚 Savoir-faire</span><strong id="res-savoir">×1,00</strong><small id="res-savoir-detail">0 niveau permanent</small></div>
+  </div>
+</header>
+
+<main>
+  <section class="scene-card" aria-label="Le village">
+    <div id="scene">
+      <div id="sun" aria-hidden="true">☀️</div>
+      <div class="building" id="building-fournil" style="left:16%"></div>
+      <div class="building" id="building-jardins" style="left:50%"></div>
+      <div class="building" id="building-forge" style="left:84%"></div>
+      <button id="bell" type="button" aria-label="Sonner la cloche du village">🔔<span>Cloche</span></button>
+      <div id="residents-layer"></div>
+      <div class="ground" aria-hidden="true"></div>
+    </div>
+    <div class="scene-actions">
+      <button id="music-btn" type="button">🎵 Activer la musique</button>
+      <button id="boost-btn" type="button">✨ Inspiration collective (20) — production ×2, 60 s</button>
+      <span id="clock" class="clock"></span>
+    </div>
+    <p class="hint">Clique la cloche pour inspirer le village. Clique un habitant pour voir ses métiers et le réorienter : chaque niveau de métier laisse un Savoir-faire permanent, même après reconversion.</p>
+  </section>
+
+  <section id="event-card" class="card event hidden" aria-live="polite"></section>
+  <section id="journal-card" class="card hidden"></section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Quartiers &amp; stems</h2>
+      <p class="muted">Débloquer un quartier ajoute sa piste à la musique du village.</p>
+      <div id="quarters"></div>
+    </section>
+
+    <section class="card">
+      <h2>Habitants</h2>
+      <div id="resident-list"></div>
+      <div id="resident-detail"></div>
+    </section>
+
+    <section class="card">
+      <h2>Paliers &amp; souvenirs</h2>
+      <div id="milestones"></div>
+      <h3>Souvenirs de la Chronique</h3>
+      <div id="goals"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>Bourg-en-Boucle v0.1.0 — prototype MVP, stems synthétisés</span>
+  <button id="reset-btn" type="button" class="danger">Recommencer le village</button>
+</footer>
+
+<script src="js/config.js?v=0.1.0"></script>
+<script src="js/data.js?v=0.1.0"></script>
+<script src="js/state.js?v=0.1.0"></script>
+<script src="js/calculations.js?v=0.1.0"></script>
+<script src="js/save.js?v=0.1.0"></script>
+<script src="js/audio.js?v=0.1.0"></script>
+<script src="js/render.js?v=0.1.0"></script>
+<script src="js/actions.js?v=0.1.0"></script>
+<script src="js/main.js?v=0.1.0"></script>
+</body>
+</html>

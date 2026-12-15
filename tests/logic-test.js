@@ -1,0 +1,60 @@
+// Tests de logique : charge config/data/state/calculations dans un même
+// contexte (comme le navigateur) puis vérifie les formules clés.
+// Lancer : node tests/logic-test.js
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const code = ['js/config.js', 'js/data.js', 'js/state.js', 'js/calculations.js']
+  .map(f => fs.readFileSync(path.join(root, f), 'utf8'))
+  .join('\n');
+
+const tests = `
+;(function runTests() {
+  const assert = (cond, msg) => { if (!cond) throw new Error('ÉCHEC: ' + msg); console.log('ok -', msg); };
+  const now = Date.now();
+  let s = freshState();
+
+  assert(s.residents.length === 6, '6 habitants au départ');
+  assert(productionPerSec(s, now) > 0, 'production initiale positive: ' + productionPerSec(s, now).toFixed(2) + '/s');
+  assert(totalSavoirLevels(s) === 0 && savoirMult(s) === 1, 'Savoir-faire initial neutre');
+
+  // Savoir-faire permanent : les niveaux restent après reconversion.
+  s.residents[0].jobs.petrisseur.level = 5;
+  assert(totalSavoirLevels(s) === 4, 'niveau 5 = 4 niveaux de Savoir-faire');
+  assert(Math.abs(savoirMult(s) - 1.08) < 1e-9, 'bonus réel +8 %');
+  s.residents[0].jobs.fournier = { level: 3, xp: 0 };
+  s.residents[0].jobId = 'fournier';
+  assert(totalSavoirLevels(s) === 6, 'reconversion : rien n\\'est perdu, tout s\\'empile');
+
+  // Déblocage de métier : niveau requis dans le précédent + quartier ouvert.
+  const r = freshState().residents[0];
+  assert(jobUnlocked(s, r, 'petrisseur'), 'premier métier toujours débloqué');
+  assert(!jobUnlocked(s, r, 'fournier'), 'fournier verrouillé au niveau 1 de pétrisseur');
+  r.jobs.petrisseur.level = JOB_UNLOCK_LEVEL;
+  assert(jobUnlocked(s, r, 'fournier'), 'fournier débloqué au niveau ' + JOB_UNLOCK_LEVEL);
+  assert(!jobUnlocked(s, r, 'semencier'), 'quartier fermé = métier verrouillé');
+  s.quarters.jardins.unlocked = true;
+  assert(jobUnlocked(s, r, 'semencier'), 'quartier ouvert = premier métier accessible');
+
+  // Paliers x2 à réclamer.
+  s = freshState();
+  assert(claimableMilestones(s).length === 0, 'aucun palier au départ');
+  s.totalProduced = 600;
+  assert(JSON.stringify(claimableMilestones(s)) === '[100,500]', 'paliers 100 et 500 réclamables');
+  s.milestonesClaimed = [100, 500];
+  assert(milestoneMult(s) === 4, 'deux paliers = multiplicateur x4 réel');
+
+  // Hors-ligne : 1 h à 10/s = 18000, plafond 12 h.
+  assert(offlineGain(10, 3600) === 18000, 'hors-ligne 1 h à 10/s = 18000');
+  assert(offlineGain(10, 48 * 3600) === offlineGain(10, 12 * 3600), 'hors-ligne plafonné à 12 h');
+  assert(offlineGain(10, -5) === 0, 'hors-ligne négatif = 0');
+
+  // XP : courbe croissante, niveau max borné.
+  assert(xpNeeded(1) === 15 && xpNeeded(9) > xpNeeded(5), 'courbe XP croissante');
+  assert(buildingUpgradeCost(freshState(), 'fournil') > 0, 'coût d\\'amélioration positif');
+
+  console.log('Tous les tests passent.');
+})();`;
+
+eval(code + tests);
