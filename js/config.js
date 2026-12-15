@@ -1,6 +1,6 @@
 // Constantes d'équilibrage de Bourg-en-Boucle.
 // Tout chiffre de gameplay vit ici, jamais en dur dans les formules.
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const SAVE_KEY = 'bourg-en-boucle-save-v1'; // ne jamais renommer : les parties vivent dessous
 
 const TICK_MS = 100;              // pas de simulation
@@ -27,4 +27,4 @@ const EVENT_FIRST_SEC = 75;         // premier événement après ~1 min 15
 const EVENT_MIN_SEC = 90;
 const EVENT_MAX_SEC = 150;
 
-const MILESTONES = [100, 500, 2500, 12000, 60000]; // provisions totales produites -> palier x2 à réclamer
+const MILESTONES = [100, 500, 2500, 12000, 60000]; // valeur totale produite (pondérée) -> palier x2 à réclamer

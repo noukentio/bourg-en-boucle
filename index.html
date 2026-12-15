@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bourg-en-Boucle — le village qui continue sans toi</title>
-<link rel="stylesheet" href="style.css?v=0.2.0">
+<link rel="stylesheet" href="style.css?v=0.3.0">
 </head>
 <body>
 <header class="topbar">
@@ -30,7 +30,9 @@
       <div class="path" aria-hidden="true"></div>
       <div id="residents-layer"></div>
       <div class="hud" aria-label="Ressources">
-        <div class="hud-pill">🍞 <strong id="res-provisions">0</strong> <small id="res-rate">+0/s</small></div>
+        <div class="hud-pill">🍞 Pain <strong id="res-pain">0</strong> <small id="rate-pain"></small></div>
+        <div class="hud-pill">🍎 Récolte <strong id="res-recolte">0</strong> <small id="rate-recolte"></small></div>
+        <div class="hud-pill">🔨 Outils <strong id="res-outils">0</strong> <small id="rate-outils"></small></div>
         <div class="hud-pill">✨ <strong id="res-inspiration">0</strong> <small id="res-boost"></small></div>
         <div class="hud-pill">📚 <strong id="res-savoir">×1,00</strong> <small id="res-savoir-detail"></small></div>
       </div>
@@ -74,18 +76,18 @@
 </main>
 
 <footer>
-  <span>Bourg-en-Boucle v0.2.0 — prototype, stems synthétisés</span>
+  <span>Bourg-en-Boucle v0.3.0 — prototype, stems synthétisés</span>
   <button id="reset-btn" type="button" class="danger">Recommencer le village</button>
 </footer>
 
-<script src="js/config.js?v=0.2.0"></script>
-<script src="js/data.js?v=0.2.0"></script>
-<script src="js/state.js?v=0.2.0"></script>
-<script src="js/calculations.js?v=0.2.0"></script>
-<script src="js/save.js?v=0.2.0"></script>
-<script src="js/audio.js?v=0.2.0"></script>
-<script src="js/render.js?v=0.2.0"></script>
-<script src="js/actions.js?v=0.2.0"></script>
-<script src="js/main.js?v=0.2.0"></script>
+<script src="js/config.js?v=0.3.0"></script>
+<script src="js/data.js?v=0.3.0"></script>
+<script src="js/state.js?v=0.3.0"></script>
+<script src="js/calculations.js?v=0.3.0"></script>
+<script src="js/save.js?v=0.3.0"></script>
+<script src="js/audio.js?v=0.3.0"></script>
+<script src="js/render.js?v=0.3.0"></script>
+<script src="js/actions.js?v=0.3.0"></script>
+<script src="js/main.js?v=0.3.0"></script>
 </body>
 </html>

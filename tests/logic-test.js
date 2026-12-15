@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const code = ['js/config.js', 'js/data.js', 'js/state.js', 'js/calculations.js']
+const code = ['js/config.js', 'js/data.js', 'js/state.js', 'js/calculations.js', 'js/save.js']
   .map(f => fs.readFileSync(path.join(root, f), 'utf8'))
   .join('\n');
 
@@ -53,6 +53,22 @@ const tests = `
   // XP : courbe croissante, niveau max borné.
   assert(xpNeeded(1) === 15 && xpNeeded(9) > xpNeeded(5), 'courbe XP croissante');
   assert(buildingUpgradeCost(freshState(), 'fournil') > 0, 'coût d\\'amélioration positif');
+
+  // Multi-ressources v0.3 : chaque quartier produit la sienne.
+  s = freshState();
+  let byRes = productionByResource(s, now);
+  assert(byRes.pain === 6 && byRes.recolte === 0 && byRes.outils === 0, 'départ : 6 pain/s, rien autre');
+  s.quarters.jardins.unlocked = true;
+  s.residents[0].jobId = 'semencier'; s.residents[0].jobs.semencier = { level: 1, xp: 0 };
+  byRes = productionByResource(s, now);
+  assert(byRes.pain === 5 && Math.abs(byRes.recolte - 2.4) < 1e-9, 'un jardinier produit de la récolte, pas du pain');
+  const forge = QUARTERS.find(q => q.id === 'forge');
+  assert(forge.unlockResource === 'recolte' && forge.resource === 'outils', 'la Forge ouvre avec la récolte et produit des outils');
+
+  // Migration v0.2 -> v0.3 : provisions génériques deviennent du pain.
+  const migrated = mergeState(freshState(), { provisions: 4321, inspiration: 7 });
+  assert(migrated.resources.pain === 4321 && migrated.resources.recolte === 0, 'migration provisions -> pain sans perte');
+  assert(!('provisions' in migrated), 'ancien champ provisions supprimé');
 
   console.log('Tous les tests passent.');
 })();`;

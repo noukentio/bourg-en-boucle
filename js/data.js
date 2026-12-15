@@ -1,11 +1,20 @@
 // Données du jeu : quartiers, métiers, habitants de départ, événements, souvenirs.
 // Ajouter un quartier = une entrée ici + son stem dans audio.js.
 
+// Chaque quartier produit SA ressource (retour playtest v0.2.0 : fini les
+// provisions génériques). value = poids dans la production totale pondérée
+// (paliers), pour garder le rythme d'origine malgré des débits différents.
+const RESOURCES = {
+  pain:    { name: 'Pain', icon: '🍞', value: 1 },
+  recolte: { name: 'Récolte', icon: '🍎', value: 0.42 },
+  outils:  { name: 'Outils', icon: '🔨', value: 0.18 },
+};
+
 const QUARTERS = [
   {
     id: 'fournil', name: 'Le Fournil', building: 'Boulangerie', emoji: '🥐', facade: '🏠',
-    stem: 'percussions et boîte à musique', stemIcon: '🥁', unlockCost: 0, base: 1,
-    desc: 'Le cœur du village. Démarrage doux, revenus réguliers.',
+    stem: 'percussions et boîte à musique', stemIcon: '🥁', resource: 'pain', unlockCost: 0, unlockResource: 'pain', base: 1,
+    desc: 'Le cœur du village. Produit du pain, démarrage doux.',
     jobs: [
       { id: 'petrisseur', name: 'Pétrisseur', mult: 1 },
       { id: 'fournier', name: 'Fournier', mult: 1.7 },
@@ -16,8 +25,8 @@ const QUARTERS = [
   },
   {
     id: 'jardins', name: 'Les Jardins', building: 'Serre', emoji: '🌿', facade: '🌻',
-    stem: 'arpège de harpe', stemIcon: '🎶', unlockCost: 350, base: 2.4,
-    desc: 'Herbes, miel et patience. Production régulière, belles synergies à venir.',
+    stem: 'arpège de harpe', stemIcon: '🎶', resource: 'recolte', unlockCost: 350, unlockResource: 'pain', base: 2.4,
+    desc: 'Fruits, légumes, herbes et miel. Produit la récolte qui nourrit le village — et ouvre la Forge.',
     jobs: [
       { id: 'semencier', name: 'Semencier', mult: 1 },
       { id: 'herboriste', name: 'Herboriste', mult: 1.7 },
@@ -28,8 +37,8 @@ const QUARTERS = [
   },
   {
     id: 'forge', name: 'La Forge', building: 'Atelier', emoji: '🔨', facade: '🏭',
-    stem: 'basse chaude', stemIcon: '🎸', unlockCost: 2500, base: 5.5,
-    desc: 'Lent à démarrer, puis ça martèle. Le stem qui donne du corps au morceau.',
+    stem: 'basse chaude', stemIcon: '🎸', resource: 'outils', unlockCost: 900, unlockResource: 'recolte', base: 5.5,
+    desc: 'Produit des outils. Lent à démarrer, puis ça martèle — et la basse donne du corps au morceau.',
     jobs: [
       { id: 'souffleur', name: 'Souffleur', mult: 1 },
       { id: 'forgeron', name: 'Forgeron', mult: 1.7 },
@@ -58,7 +67,7 @@ const PHRASES = [
   'J’ai une idée pour demain.', 'On est bien, à Bourg-en-Boucle.',
 ];
 
-// Événements à choix. Effets : {provisions, inspiration, xpAll, boostSec} ou provisions relatives {provisionMinutes}.
+// Événements à choix. Effets : {resources:{pain:60}, inspiration, xpAll, boostSec} ou {productionMinutes}.
 const EVENTS = [
   { id: 'voyageur', title: '🧳 Un voyageur de passage', text: 'Il propose des graines inconnues contre un repas chaud.',
     choices: [
@@ -68,16 +77,16 @@ const EVENTS = [
   { id: 'fete', title: '🎪 Une fête improvisée', text: 'Sana a sorti les tables sur la place. On fête quoi, au juste ?',
     choices: [
       { label: 'Fêter le village, tout simplement', effect: { boostSec: 45 }, result: 'La fête dure jusqu’au crépuscule. Production ×2 pendant 45 s !' },
-      { label: 'Vendre des parts de gâteau aux visiteurs', effect: { provisionMinutes: 3 }, result: 'La caisse déborde. (+3 min de production)' },
+      { label: 'Vendre des parts de gâteau aux visiteurs', effect: { productionMinutes: 3 }, result: 'La caisse déborde. (+3 min de production)' },
     ] },
   { id: 'chat', title: '🐱 Un chat s’installe au Fournil', text: 'Il a choisi le coin le plus chaud. Il ne partira plus.',
     choices: [
       { label: 'L’adopter : ce sera Mascotte', effect: { inspiration: 8, xpAll: 10 }, result: 'Mascotte ronronne. Le moral monte. (+8 ✨, +10 XP à tous)' },
-      { label: 'Lui construire une niche dehors', effect: { provisions: 60 }, result: 'Il chasse les souris du grenier. (+60 🍞)' },
+      { label: 'Lui construire une niche dehors', effect: { resources: { pain: 60 } }, result: 'Il chasse les souris du grenier. (+60 🍞 pain)' },
     ] },
   { id: 'pluie', title: '🌧️ Une averse bienvenue', text: 'La pluie tambourine sur les toits, en rythme, presque en musique.',
     choices: [
-      { label: 'Récupérer l’eau pour les Jardins', effect: { provisionMinutes: 2 }, result: 'Les réserves sont pleines. (+2 min de production)' },
+      { label: 'Récupérer l’eau pour les Jardins', effect: { productionMinutes: 2 }, result: 'Les réserves sont pleines. (+2 min de production)' },
       { label: 'Écouter la pluie et ne rien faire', effect: { inspiration: 15 }, result: 'Parfois, ne rien faire est le meilleur plan. (+15 ✨)' },
     ] },
   { id: 'ancien', title: '👴 L’ancien du village voisin', text: 'Il connaît un tour de main « que les jeunes ont oublié ».',
@@ -87,7 +96,7 @@ const EVENTS = [
     ] },
   { id: 'concours', title: '🏆 Concours du meilleur pain', text: 'Le village voisin organise un concours. On envoie qui ?',
     choices: [
-      { label: 'Envoyer notre meilleur boulanger', effect: { provisionMinutes: 4 }, result: 'Deuxième place, mais les commandes affluent. (+4 min de production)' },
+      { label: 'Envoyer notre meilleur boulanger', effect: { productionMinutes: 4 }, result: 'Deuxième place, mais les commandes affluent. (+4 min de production)' },
       { label: 'Organiser notre propre concours', effect: { xpAll: 25, inspiration: 5 }, result: 'Tout le monde progresse en s’amusant. (+25 XP à tous, +5 ✨)' },
     ] },
   { id: 'etoile', title: '🌠 Une étoile filante', text: 'Elle traverse le ciel du bourg. Tout le monde lève la tête.',
@@ -97,12 +106,12 @@ const EVENTS = [
     ] },
   { id: 'marchand', title: '🛒 Un marchand pressé', text: 'Il achète tout, tout de suite, mais au prix qu’il veut.',
     choices: [
-      { label: 'Vendre le surplus', effect: { provisionMinutes: 5 }, result: 'Affaire conclue, caisse pleine. (+5 min de production)' },
+      { label: 'Vendre le surplus', effect: { productionMinutes: 5 }, result: 'Affaire conclue, caisse pleine. (+5 min de production)' },
       { label: 'Refuser : on garde pour la fête', effect: { boostSec: 60 }, result: 'Le village approuve. Production ×2 pendant 60 s !' },
     ] },
   { id: 'ruche', title: '🐝 Un essaim cherche un toit', text: 'Les abeilles tournent autour de la Serre.',
     choices: [
-      { label: 'Installer une ruche', effect: { provisions: 120 }, result: 'Premier miel récolté. (+120 🍞)' },
+      { label: 'Installer une ruche', effect: { resources: { recolte: 120 } }, result: 'Premier miel récolté. (+120 🍎 récolte)' },
       { label: 'Les laisser choisir leur arbre', effect: { inspiration: 12 }, result: 'Elles choisissent le tilleul de la place. (+12 ✨)' },
     ] },
   { id: 'cloche', title: '🔔 La cloche sonne toute seule', text: 'Un coup, puis deux. Personne n’était là. Enfin… presque personne.',

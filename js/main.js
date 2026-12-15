@@ -47,9 +47,11 @@ function tick() {
   const dt = Math.min(2, (now - lastTick) / 1000); // borne anti-onglet en arrière-plan
   lastTick = now;
 
-  const produced = productionPerSec(S, now) * dt;
-  S.provisions += produced;
-  S.totalProduced += produced;
+  const rates = productionByResource(S, now);
+  for (const [id, rate] of Object.entries(rates)) {
+    S.resources[id] += rate * dt;
+    S.totalProduced += rate * dt * RESOURCES[id].value;
+  }
   for (const r of S.residents) gainXp(r, XP_PER_SEC * dt);
   S.dayTime = (S.dayTime + dt / DAY_LENGTH_SEC) % 1;
 

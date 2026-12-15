@@ -38,8 +38,20 @@ function residentProduction(state, r, now) {
     * globalMult(state, now);
 }
 
+// Production par ressource : {pain: x/s, recolte: y/s, outils: z/s}.
+function productionByResource(state, now) {
+  const out = { pain: 0, recolte: 0, outils: 0 };
+  for (const r of state.residents) {
+    const info = JOB_INDEX[r.jobId];
+    if (info) out[info.quarter.resource] += residentProduction(state, r, now);
+  }
+  return out;
+}
+
+// Production totale pondérée (valeur), utilisée pour les paliers et le clic.
 function productionPerSec(state, now) {
-  return state.residents.reduce((sum, r) => sum + residentProduction(state, r, now), 0);
+  const byRes = productionByResource(state, now);
+  return Object.entries(byRes).reduce((sum, [id, rate]) => sum + rate * RESOURCES[id].value, 0);
 }
 
 function xpNeeded(level) { return Math.round(15 * Math.pow(level, 1.55)); }

@@ -7,6 +7,10 @@ function mergeState(fresh, saved) {
   for (const id of Object.keys(fresh.quarters))
     out.quarters[id] = { ...fresh.quarters[id], ...((saved.quarters || {})[id] || {}) };
   out.stats = { ...fresh.stats, ...(saved.stats || {}) };
+  out.resources = { ...fresh.resources, ...(saved.resources || {}) };
+  // Migration v0.2 -> v0.3 : les anciennes provisions génériques deviennent du pain.
+  if (typeof saved.provisions === 'number' && !saved.resources) out.resources.pain += saved.provisions;
+  delete out.provisions;
   if (!Array.isArray(out.residents) || out.residents.length === 0) out.residents = fresh.residents;
   out.residents = out.residents.map((r, i) => ({ ...(fresh.residents[i] || fresh.residents[0]), ...r }));
   for (const key of ['milestonesClaimed', 'goalsClaimed', 'journal'])
@@ -31,14 +35,21 @@ function applyOfflineGains() {
   const now = Date.now();
   const elapsedSec = (now - (S.lastSeen || now)) / 1000;
   if (elapsedSec < OFFLINE_JOURNAL_MIN_SEC) return;
-  const rate = productionPerSec(S, now);
-  const gain = offlineGain(rate, elapsedSec);
-  const hours = Math.min(elapsedSec, OFFLINE_CAP_SEC) / 3600;
-  S.provisions += gain;
+  const rates = productionByResource(S, now);
+  const gains = {};
+  let gain = 0;
+  for (const [id, rate] of Object.entries(rates)) {
+    gains[id] = offlineGain(rate, elapsedSec);
+    S.resources[id] += gains[id];
+    gain += gains[id] * RESOURCES[id].value;
+  }
   S.totalProduced += gain;
+  const hours = Math.min(elapsedSec, OFFLINE_CAP_SEC) / 3600;
+  const gainText = Object.entries(gains).filter(([, g]) => g >= 1)
+    .map(([id, g]) => `${fmt(g)} ${RESOURCES[id].icon}`).join(', ') || 'quelques miettes';
   const who = S.residents[Math.floor(Math.random() * S.residents.length)];
   const lines = [
-    `🌅 Pendant ton absence (${hours < 1 ? Math.round(hours * 60) + ' min' : hours.toFixed(1).replace('.', ',') + ' h'}), le village a produit ${fmt(gain)} 🍞.`,
+    `🌅 Pendant ton absence (${hours < 1 ? Math.round(hours * 60) + ' min' : hours.toFixed(1).replace('.', ',') + ' h'}), le village a produit : ${gainText}.`,
     `${who.name} a tenu le ${JOB_INDEX[who.jobId].quarter.building.toLowerCase()} et raconté que tu reviendrais.`,
     'Personne n’a rien perdu. Le village raconte, il ne punit pas.',
   ];

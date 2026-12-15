@@ -22,13 +22,19 @@ function updateMusicUI() {
 function clickBell() {
   if (!Music.playing && !Music.userMuted) { Music.start(); updateMusicUI(); }
   const now = Date.now();
-  const gain = Math.max(1, productionPerSec(S, now) * CLICK_PROVISION_SHARE);
-  S.provisions += gain;
-  S.totalProduced += gain;
+  const rates = productionByResource(S, now);
+  const parts = [];
+  for (const [id, rate] of Object.entries(rates)) {
+    if (rate <= 0) continue;
+    const gain = Math.max(1, rate * CLICK_PROVISION_SHARE);
+    S.resources[id] += gain;
+    S.totalProduced += gain * RESOURCES[id].value;
+    parts.push('+' + fmt(gain) + ' ' + RESOURCES[id].icon);
+  }
   S.inspiration += CLICK_INSPIRATION;
   S.stats.clicks++;
   Music.bell();
-  floatText('+' + fmt(gain) + ' 🍞  +1 ✨');
+  floatText(parts.join('  ') + '  +1 ✨');
   renderAll(now);
 }
 
@@ -46,8 +52,8 @@ function activateBoost() {
 
 function unlockQuarter(id) {
   const q = QUARTERS.find(x => x.id === id);
-  if (!q || S.quarters[id].unlocked || S.provisions < q.unlockCost) return;
-  S.provisions -= q.unlockCost;
+  if (!q || S.quarters[id].unlocked || S.resources[q.unlockResource] < q.unlockCost) return;
+  S.resources[q.unlockResource] -= q.unlockCost;
   S.quarters[id].unlocked = true;
   Music.refreshGains(false); // le nouveau stem entre en fondu dans le morceau
   addJournal(`🎉 ${q.name} ouvre ses portes ! Le stem « ${q.stem} » rejoint la musique du village.`);
@@ -58,8 +64,9 @@ function unlockQuarter(id) {
 
 function upgradeBuilding(id) {
   const cost = buildingUpgradeCost(S, id);
-  if (!S.quarters[id].unlocked || S.provisions < cost) return;
-  S.provisions -= cost;
+  const res = QUARTERS.find(x => x.id === id).resource;
+  if (!S.quarters[id].unlocked || S.resources[res] < cost) return;
+  S.resources[res] -= cost;
   S.quarters[id].level++;
   saveGame(); renderAll(Date.now());
 }
@@ -85,16 +92,25 @@ function claimMilestone(m) {
   m = Number(m);
   if (!claimableMilestones(S).includes(m)) return;
   S.milestonesClaimed.push(m);
-  addJournal(`🎁 Palier ${fmt(m)} 🍞 réclamé : production ×2 pour toujours (multiplicateur de paliers : ×${milestoneMult(S)}).`);
+  addJournal(`🎁 Palier ${fmt(m)} de valeur produite réclamé : production ×2 pour toujours (multiplicateur de paliers : ×${milestoneMult(S)}).`);
   saveGame(); renderAll(Date.now());
 }
 
 function applyEventEffect(effect) {
   const now = Date.now();
-  if (effect.provisions) { S.provisions += effect.provisions; S.totalProduced += effect.provisions; }
-  if (effect.provisionMinutes) {
-    const gain = productionPerSec(S, now) * effect.provisionMinutes * 60;
-    S.provisions += gain; S.totalProduced += gain;
+  if (effect.resources) {
+    for (const [id, amount] of Object.entries(effect.resources)) {
+      S.resources[id] += amount;
+      S.totalProduced += amount * RESOURCES[id].value;
+    }
+  }
+  if (effect.productionMinutes) {
+    const rates = productionByResource(S, now);
+    for (const [id, rate] of Object.entries(rates)) {
+      const gain = rate * effect.productionMinutes * 60;
+      S.resources[id] += gain;
+      S.totalProduced += gain * RESOURCES[id].value;
+    }
   }
   if (effect.inspiration) S.inspiration += effect.inspiration;
   if (effect.xpAll) for (const r of S.residents) gainXp(r, effect.xpAll);

@@ -16,7 +16,7 @@ function freshState() {
   for (const q of QUARTERS) quarters[q.id] = { unlocked: q.unlockCost === 0, level: 1 };
   return {
     version: VERSION,
-    provisions: 0,
+    resources: { pain: 0, recolte: 0, outils: 0 },
     inspiration: 5,
     totalProduced: 0,
     quarters,

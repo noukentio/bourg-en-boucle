@@ -63,8 +63,15 @@ function renderScene(now) {
 }
 
 function renderResources(now) {
-  $('res-provisions').textContent = fmt(S.provisions);
-  $('res-rate').textContent = '+' + fmt(productionPerSec(S, now)) + '/s';
+  const rates = productionByResource(S, now);
+  for (const id of Object.keys(RESOURCES)) {
+    $('res-' + id).textContent = fmt(S.resources[id]);
+    $('rate-' + id).textContent = rates[id] > 0 ? '+' + fmt(rates[id]) + '/s' : '';
+  }
+  for (const q of QUARTERS) {
+    const stock = $('stock-' + q.id);
+    if (stock) stock.textContent = fmt(S.resources[q.resource]);
+  }
   $('res-inspiration').textContent = fmt(S.inspiration);
   $('res-boost').textContent = now < S.boostUntil
     ? '🔥 ×' + BOOST_MULT + ' encore ' + Math.ceil((S.boostUntil - now) / 1000) + ' s' : '';
@@ -86,13 +93,14 @@ function quartersHTML() {
       return `<div class="quarter"><h3>${q.emoji} ${q.name} — ${q.building}</h3>
         <p>${q.desc}</p>
         <p>Stem : <span class="stem-off">${q.stemIcon} ${q.stem} (silencieux)</span></p>
-        <button class="action" data-action="unlock" data-id="${q.id}">Ouvrir pour ${fmt(q.unlockCost)} 🍞</button></div>`;
+        <button class="action" data-action="unlock" data-id="${q.id}">Ouvrir pour ${fmt(q.unlockCost)} ${RESOURCES[q.unlockResource].icon} ${RESOURCES[q.unlockResource].name.toLowerCase()}</button></div>`;
     }
     const workers = S.residents.filter(r => JOB_INDEX[r.jobId].quarter.id === q.id).length;
     return `<div class="quarter"><h3>${q.emoji} ${q.name} — ${q.building} niv. ${st.level}</h3>
       <p>${q.desc}</p>
       <p>Stem : <span class="stem-on">${q.stemIcon} ${q.stem} (dans le morceau)</span> · ${workers} habitant(s) au travail</p>
-      <button class="action" data-action="upgrade" data-id="${q.id}">Améliorer (+25 % ici) — ${fmt(buildingUpgradeCost(S, q.id))} 🍞</button></div>`;
+      <p>Stock : <strong id="stock-${q.id}">${fmt(S.resources[q.resource])}</strong> ${RESOURCES[q.resource].icon} ${RESOURCES[q.resource].name.toLowerCase()}</p>
+      <button class="action" data-action="upgrade" data-id="${q.id}">Améliorer (+25 % ici) — ${fmt(buildingUpgradeCost(S, q.id))} ${RESOURCES[q.resource].icon}</button></div>`;
   }).join('');
 }
 
@@ -118,7 +126,7 @@ function residentDetailHTML() {
   return `<h3 style="margin:0">${r.name} <small class="muted">· ${r.trait}</small></h3>
     <p class="muted" style="margin:4px 0">Désir : ${r.desire}.</p>
     <p style="margin:4px 0">Métier actuel : <strong>${info.job.name}</strong> (${info.quarter.name}) niveau ${job.level}
-    — produit ${fmt(residentProduction(S, r, Date.now()))} 🍞/s</p>
+    — produit ${fmt(residentProduction(S, r, Date.now()))} ${RESOURCES[info.quarter.resource].icon} ${RESOURCES[info.quarter.resource].name.toLowerCase()}/s</p>
     <div class="progress"><i id="xp-bar" style="width:${pct}%"></i></div>
     <p class="muted" style="margin:2px 0" id="xp-text">${job.level >= MAX_JOB_LEVEL ? 'Niveau maximum : Légende du village 🏆' : `XP ${Math.floor(job.xp)} / ${needed} vers le niveau ${job.level + 1}`}</p>
     <p style="margin:6px 0"><strong>Savoir-faire permanent :</strong> ${known}</p>
@@ -131,7 +139,7 @@ function milestonesHTML() {
   const rows = MILESTONES.map(m => {
     const claimed = S.milestonesClaimed.includes(m);
     const ready = claimable.includes(m);
-    return `<div class="milestone"><span>${claimed ? '✅' : ready ? '🎁' : '⏳'} ${fmt(m)} 🍞 produits au total — bonus ×2 permanent</span>
+    return `<div class="milestone"><span>${claimed ? '✅' : ready ? '🎁' : '⏳'} ${fmt(m)} de valeur produite au total — bonus ×2 permanent</span>
       ${ready ? `<button class="action" data-action="milestone" data-id="${m}">Réclamer ×2</button>` : ''}</div>`;
   }).join('');
   return rows + `<p class="muted">Multiplicateur de paliers actuel : ×${milestoneMult(S)} (valeur réelle).</p>`;
@@ -160,13 +168,14 @@ function renderPanels() {
     $('milestones').innerHTML = milestonesHTML();
     $('goals').innerHTML = goalsHTML();
   }
-  // États dépendant des provisions : mis à jour sans reconstruire les boutons.
+  // États dépendant des stocks : mis à jour sans reconstruire les boutons.
   document.querySelectorAll('[data-action="unlock"]').forEach(b => {
     const q = QUARTERS.find(x => x.id === b.dataset.id);
-    b.disabled = S.provisions < q.unlockCost;
+    b.disabled = S.resources[q.unlockResource] < q.unlockCost;
   });
   document.querySelectorAll('[data-action="upgrade"]').forEach(b => {
-    b.disabled = S.provisions < buildingUpgradeCost(S, b.dataset.id);
+    const q = QUARTERS.find(x => x.id === b.dataset.id);
+    b.disabled = S.resources[q.resource] < buildingUpgradeCost(S, b.dataset.id);
   });
   // Barre d'XP du résident sélectionné, en place.
   const r = S.residents.find(x => x.id === S.selectedResidentId);
