@@ -17,7 +17,7 @@ https://noukentio.github.io/bourg-en-boucle/
 Aucun build, aucune dépendance : HTML/CSS/JavaScript pur, sauvegarde locale,
 gains hors-ligne, journal du retour.
 
-## Prototype v0.3.0
+## Prototype v0.4.0
 
 - Village animé, cycle jour/nuit, habitants autonomes (visuel)
 - Une ressource par quartier : 🍞 pain au Fournil, 🍎 récolte aux Jardins,
@@ -25,6 +25,9 @@ gains hors-ligne, journal du retour.
 - 3 quartiers × 5 métiers, déblocage par niveau dans le métier précédent
 - Savoir-faire permanents empilés (+2 % global par niveau, valeurs réelles affichées)
 - Paliers ×2 à réclamer, souvenirs de la Chronique, événements à choix
+  incarnés par un habitant protagoniste
+- Fiche individuelle par habitant : goûts, dégoûts, devise, pensée du
+  moment contextuelle et historique personnel au village
 - Musique en stems synthétisés WebAudio, synchronisés par construction
   (remplaçables par des stems IA sans toucher au moteur, voir `js/audio.js`)
 

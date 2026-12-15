@@ -1,5 +1,10 @@
 // Actions du joueur : modifient S, puis sauvegarde + rendu.
 
+function addHistory(r, icon, text) {
+  if (!r.history) r.history = [];
+  r.history = [{ icon, text, at: Date.now() }].concat(r.history).slice(0, 30);
+}
+
 function addJournal(line) {
   S.journal = [line].concat(S.journal).slice(0, 12);
   S.showJournal = true;
@@ -71,8 +76,13 @@ function upgradeBuilding(id) {
   saveGame(); renderAll(Date.now());
 }
 
-function selectResident(id) {
+function selectResident(id, showSheet) {
   S.selectedResidentId = id;
+  if (showSheet) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'habitants'));
+    document.querySelectorAll('.tab-panel').forEach(panel =>
+      panel.classList.toggle('hidden', panel.id !== 'panel-habitants'));
+  }
   renderAll(Date.now());
 }
 
@@ -80,8 +90,10 @@ function changeJob(jobId) {
   const r = S.residents.find(x => x.id === S.selectedResidentId);
   if (!r || r.jobId === jobId || !jobUnlocked(S, r, jobId)) return;
   if (!r.jobs[jobId]) r.jobs[jobId] = { level: 1, xp: 0 };
+  const oldJob = JOB_INDEX[r.jobId].job.name;
   r.jobId = jobId;
   S.stats.jobChanges++;
+  addHistory(r, '🔄', `${r.name} quitte le métier de ${oldJob} pour devenir ${JOB_INDEX[jobId].job.name}. Son Savoir-faire le suit.`);
   r.bubble = 'Nouveau métier : ' + JOB_INDEX[jobId].job.name + ' !';
   r.bubbleUntil = Date.now() + 2600;
   checkGoals();
@@ -124,6 +136,8 @@ function resolveEvent(choiceIndex) {
   if (!choice) return;
   applyEventEffect(choice.effect);
   S.stats.eventsResolved++;
+  const hero = S.residents.find(r => r.id === S.event.residentId);
+  if (hero) addHistory(hero, '🎭', `${ev.title.replace(/^\S+ /, '')} : ${hero.name} a choisi « ${choice.label} ».`);
   S.lastEventId = ev.id;
   S.event = null;
   S.nextEventIn = EVENT_MIN_SEC + Math.random() * (EVENT_MAX_SEC - EVENT_MIN_SEC);
@@ -143,6 +157,8 @@ function gainXp(r, amount) {
       ? '🏆 Légende du village !'
       : `${JOB_INDEX[r.jobId].job.name} niveau ${job.level} !`;
     r.bubbleUntil = Date.now() + 3000;
+    addHistory(r, job.level >= MAX_JOB_LEVEL ? '🏆' : '⭐',
+      `${r.name} atteint le niveau ${job.level} de ${JOB_INDEX[r.jobId].job.name}.`);
     if (job.level >= MAX_JOB_LEVEL)
       addJournal(`🏆 ${r.name} devient une Légende : ${JOB_INDEX[r.jobId].job.name} niveau ${MAX_JOB_LEVEL}. Une statue prend place sur la place du village.`);
   }

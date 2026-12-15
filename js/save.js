@@ -12,7 +12,15 @@ function mergeState(fresh, saved) {
   if (typeof saved.provisions === 'number' && !saved.resources) out.resources.pain += saved.provisions;
   delete out.provisions;
   if (!Array.isArray(out.residents) || out.residents.length === 0) out.residents = fresh.residents;
-  out.residents = out.residents.map((r, i) => ({ ...(fresh.residents[i] || fresh.residents[0]), ...r }));
+  out.residents = out.residents.map(r => {
+    const base = fresh.residents.find(f => f.id === r.id) || fresh.residents[0];
+    const merged = { ...base, ...r };
+    // Migration v0.3 -> v0.4 : personnalité et historique par défaut si absents.
+    for (const key of ['motto', 'likes', 'dislikes', 'friendId', 'favoriteQuarter', 'thoughts'])
+      if (!merged[key]) merged[key] = base[key];
+    if (!Array.isArray(merged.history) || merged.history.length === 0) merged.history = base.history;
+    return merged;
+  });
   for (const key of ['milestonesClaimed', 'goalsClaimed', 'journal'])
     if (!Array.isArray(out[key])) out[key] = [];
   return out;

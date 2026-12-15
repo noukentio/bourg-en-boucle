@@ -70,6 +70,21 @@ const tests = `
   assert(migrated.resources.pain === 4321 && migrated.resources.recolte === 0, 'migration provisions -> pain sans perte');
   assert(!('provisions' in migrated), 'ancien champ provisions supprimé');
 
+  // Fiches individuelles v0.4 : personnalité, pensée, protagoniste, migration.
+  s = freshState();
+  assert(s.residents.every(r => r.likes.length >= 2 && r.dislikes.length >= 2 && r.motto),
+    'chaque habitant a goûts, dégoûts et devise');
+  const thought = residentThought(s, s.residents[0], now);
+  assert(typeof thought === 'string' && thought.length > 5, 'pensée du moment générée: ' + thought);
+  const hero = chooseEventHero(s, { heroQuarter: 'fournil' }, () => 0);
+  assert(JOB_INDEX[hero.jobId].quarter.id === 'fournil', 'protagoniste choisi dans le quartier concerné');
+  const oldSave = { residents: [{ id: 'lea', name: 'Léa', jobId: 'petrisseur', jobs: { petrisseur: { level: 4, xp: 0 } } }] };
+  const mig = mergeState(freshState(), oldSave);
+  assert(mig.residents[0].likes.length >= 2 && mig.residents[0].jobs.petrisseur.level === 4,
+    'migration v0.3: personnalité retrouvée, niveaux conservés');
+  assert(Array.isArray(mig.residents[0].history) && mig.residents[0].history.length > 0,
+    'historique personnel initialisé à la migration');
+
   console.log('Tous les tests passent.');
 })();`;
 

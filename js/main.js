@@ -38,7 +38,7 @@ function maybeSpawnEvent(dt) {
   if (S.nextEventIn > 0) return;
   const pool = EVENTS.filter(e => e.id !== S.lastEventId);
   const ev = pool[Math.floor(Math.random() * pool.length)];
-  S.event = { id: ev.id };
+  S.event = { id: ev.id, residentId: chooseEventHero(S, ev).id };
 }
 
 let lastTick = Date.now();

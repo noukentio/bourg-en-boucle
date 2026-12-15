@@ -107,3 +107,22 @@ button.danger{background:none;border:1px solid #d8a7a7;color:#ffb3b3;border-radi
   #boost-btn{bottom:118px}
   .stem-rack{bottom:118px;max-width:62%}
 }
+
+/* Fiche individuelle d'habitant (v0.4) */
+.fiche-head{display:flex;gap:14px;align-items:center}
+.fiche-head h3{margin:0;font-size:1.35rem}
+.fiche-portrait{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;font-size:2rem;border:3px solid #fff;box-shadow:var(--shadow);flex:none}
+.motto{margin:2px 0;font-style:italic;color:var(--accent);font-weight:700}
+.fiche-head .muted{margin:2px 0}
+.thought{background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin:12px 0;position:relative}
+.thought::before{content:'';position:absolute;top:-7px;left:34px;width:14px;height:14px;background:#fff;border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}
+.tastes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tastes h4,.fiche h4{margin:8px 0 6px}
+.taste{display:inline-block;border-radius:999px;padding:3px 10px;margin:2px;font-size:.86rem}
+.taste.like{background:#e3f2df;border:1px solid #b7d8ae}
+.taste.dislike{background:#f9e2e2;border:1px solid #e5b8b8}
+.history{list-style:none;margin:4px 0;padding:0}
+.history li{padding:5px 0;border-bottom:1px dashed var(--border)}
+.history li:last-child{border-bottom:none}
+.hist-icon{margin-right:4px}
+@media (max-width:640px){.tastes{grid-template-columns:1fr}}

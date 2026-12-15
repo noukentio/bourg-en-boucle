@@ -23,7 +23,7 @@ function initScene() {
     el.type = 'button';
     el.setAttribute('aria-label', r.name);
     el.innerHTML = `<span class="bubble"></span><span class="person"><span class="head">🙂</span><span class="torso" style="background:${r.color}"></span></span><span class="rname">${r.name}</span>`;
-    el.addEventListener('click', () => selectResident(r.id));
+    el.addEventListener('click', () => selectResident(r.id, true));
     layer.appendChild(el);
   }
 }
@@ -110,6 +110,7 @@ function residentDetailHTML() {
   const job = residentJob(r);
   const needed = xpNeeded(job.level);
   const pct = job.level >= MAX_JOB_LEVEL ? 100 : Math.min(100, job.xp / needed * 100);
+  const friend = S.residents.find(x => x.id === r.friendId);
   const known = Object.entries(r.jobs)
     .map(([id, j]) => `${JOB_INDEX[id].job.name} niv. ${j.level}${j.level >= MAX_JOB_LEVEL ? ' 🏆 Légende' : ''}`)
     .join(' · ');
@@ -123,15 +124,32 @@ function residentDetailHTML() {
     }).join('');
     return `<div><strong>${q.emoji} ${q.name}</strong><br>${btns}</div>`;
   }).join('');
-  return `<h3 style="margin:0">${r.name} <small class="muted">· ${r.trait}</small></h3>
-    <p class="muted" style="margin:4px 0">Désir : ${r.desire}.</p>
-    <p style="margin:4px 0">Métier actuel : <strong>${info.job.name}</strong> (${info.quarter.name}) niveau ${job.level}
+  const history = (r.history || []).slice(0, 8).map(h =>
+    `<li><span class="hist-icon">${h.icon}</span> ${h.text}</li>`).join('');
+  return `<div class="fiche">
+    <div class="fiche-head">
+      <span class="fiche-portrait" style="background:${r.color}">🙂</span>
+      <div>
+        <h3>${r.name} <small class="muted">· ${r.trait}</small></h3>
+        <p class="motto">« ${r.motto || ''} »</p>
+        <p class="muted">Désir : ${r.desire}.${friend ? ` Proche de <strong>${friend.name}</strong>.` : ''}</p>
+      </div>
+    </div>
+    <div class="thought">💭 <em id="resident-thought">${residentThought(S, r, Date.now())}</em></div>
+    <div class="tastes">
+      <div><h4>💚 Aime</h4>${(r.likes || []).map(x => `<span class="taste like">${x}</span>`).join('')}</div>
+      <div><h4>💔 N'aime pas</h4>${(r.dislikes || []).map(x => `<span class="taste dislike">${x}</span>`).join('')}</div>
+    </div>
+    <p style="margin:8px 0 4px">Métier actuel : <strong>${info.job.name}</strong> (${info.quarter.name}) niveau ${job.level}
     — produit ${fmt(residentProduction(S, r, Date.now()))} ${RESOURCES[info.quarter.resource].icon} ${RESOURCES[info.quarter.resource].name.toLowerCase()}/s</p>
     <div class="progress"><i id="xp-bar" style="width:${pct}%"></i></div>
     <p class="muted" style="margin:2px 0" id="xp-text">${job.level >= MAX_JOB_LEVEL ? 'Niveau maximum : Légende du village 🏆' : `XP ${Math.floor(job.xp)} / ${needed} vers le niveau ${job.level + 1}`}</p>
     <p style="margin:6px 0"><strong>Savoir-faire permanent :</strong> ${known}</p>
+    <h4>📜 Son histoire au village</h4>
+    <ul class="history">${history || '<li>Rien encore. Tout commence.</li>'}</ul>
     <p class="muted">Changer de métier ne fait rien perdre : chaque niveau reste acquis pour toujours (+2 % global par niveau).</p>
-    ${jobButtons}`;
+    ${jobButtons}
+  </div>`;
 }
 
 function milestonesHTML() {
@@ -158,6 +176,8 @@ function renderPanels() {
     S.residents.map(r => [r.jobId, Object.entries(r.jobs).map(([id, j]) => id + ':' + j.level).join(',')]),
     S.milestonesClaimed, S.goalsClaimed,
     claimableMilestones(S),
+    (S.residents.find(r => r.id === S.selectedResidentId) || {}).history,
+    Math.floor(Date.now() / 30000),
   ]);
   if (sig !== panelSig) {
     panelSig = sig;
@@ -196,8 +216,9 @@ function renderEvent() {
   eventSig = sig;
   if (!S.event) { card.classList.add('hidden'); card.innerHTML = ''; return; }
   const ev = EVENTS.find(e => e.id === S.event.id);
+  const hero = S.residents.find(r => r.id === S.event.residentId);
   card.classList.remove('hidden');
-  card.innerHTML = `<h2>${ev.title}</h2><p>${ev.text}</p><div class="choices">` +
+  card.innerHTML = `<h2>${ev.title}</h2>${hero ? `<p class="muted">🎭 ${hero.name} est au cœur de l'affaire.</p>` : ''}<p>${ev.text}</p><div class="choices">` +
     ev.choices.map((c, i) => `<button class="action" data-action="event" data-id="${i}">${c.label}</button>`).join('') +
     '</div>';
 }

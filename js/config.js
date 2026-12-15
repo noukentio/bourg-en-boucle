@@ -1,6 +1,6 @@
 // Constantes d'équilibrage de Bourg-en-Boucle.
 // Tout chiffre de gameplay vit ici, jamais en dur dans les formules.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const SAVE_KEY = 'bourg-en-boucle-save-v1'; // ne jamais renommer : les parties vivent dessous
 
 const TICK_MS = 100;              // pas de simulation

@@ -86,3 +86,35 @@ function offlineGain(ratePerSec, elapsedSec) {
 }
 
 function isNight(state) { return state.dayTime > 0.62 || state.dayTime < 0.08; }
+
+// Pensée du moment : contextuelle (métier, nuit, stocks, ami, désir),
+// elle tourne toutes les ~30 secondes, décalée par habitant.
+function residentThought(state, r, now) {
+  const info = JOB_INDEX[r.jobId];
+  const job = residentJob(r);
+  const friend = state.residents.find(x => x.id === r.friendId);
+  const pool = [...(r.thoughts || [])];
+  pool.push(`Je veux ${r.desire}.`);
+  if (friend) pool.push(`Je devrais passer voir ${friend.name} tout à l'heure.`);
+  if (info.quarter.id === r.favoriteQuarter) pool.push(`Je suis bien, ici, à ${info.quarter.name}. C'est ma place.`);
+  else if (!state.quarters[r.favoriteQuarter].unlocked)
+    pool.push(`Quand ${QUARTERS.find(q => q.id === r.favoriteQuarter).name} ouvriront, j'irai voir.`);
+  if (job.level >= MAX_JOB_LEVEL) pool.push('Légende du village… et maintenant, je transmets.');
+  else if (job.xp / xpNeeded(job.level) > 0.75) pool.push(`Plus que quelques efforts et je passe ${info.job.name} niveau ${job.level + 1}.`);
+  if (isNight(state)) pool.push(r.trait === 'Nocturne' ? 'Enfin la nuit. Le village respire autrement.' : 'Il se fait tard… encore un petit effort.');
+  const res = info.quarter.resource;
+  if (state.resources[res] > 2000) pool.push(`Les réserves de ${RESOURCES[res].name.toLowerCase()} débordent. Beau travail, le village.`);
+  const slot = Math.floor(now / 30000) + r.id.length * 7;
+  return pool[slot % pool.length];
+}
+
+// Protagoniste d'un événement : de préférence un habitant du quartier concerné.
+function chooseEventHero(state, event, rng) {
+  const rand = rng || Math.random;
+  let pool = state.residents;
+  if (event.heroQuarter) {
+    const local = pool.filter(r => JOB_INDEX[r.jobId].quarter.id === event.heroQuarter);
+    if (local.length) pool = local;
+  }
+  return pool[Math.floor(rand() * pool.length)];
+}
